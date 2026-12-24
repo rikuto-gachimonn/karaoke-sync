@@ -203,3 +203,9 @@ caption { text-align: left; margin-bottom: 8px; }
 .close-settings { display:block; width:100%; min-height:44px; margin-top:12px; }
 .close-settings, .correction-prepare { white-space:normal; }
 .tool-panel > summary, .correction-card > summary { scroll-margin-block:max(80px, env(safe-area-inset-top)) 16px; }
+
+/* 音声検知: 毎回使う項目だけを常に見せ、残りは詳細へ畳む。 */
+.audio-details { flex-basis:100%; min-width:0; border-top:1px solid #ccd8d3; }
+.audio-details > summary { cursor:pointer; min-height:44px; padding:10px 0; font-size:.9rem; }
+.audio-details-body { display:grid; gap:10px; min-width:0; }
+.audio-details-body > button { min-height:44px; white-space:normal; }

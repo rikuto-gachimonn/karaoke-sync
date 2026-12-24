@@ -257,19 +257,22 @@ export function App({ controller, preview, simulation, mode, setRetainMic, meter
         <StartTriggerSettings input={input} disabled={active} onChange={next => { if (!active) setInput(next); }} onModeChange={changeDetectionMode} />
         <label>音量しきい値<input type="number" min="0" max="1" step="0.005" value={Number.isNaN(input.threshold) ? '' : input.threshold} onChange={event => numeric('threshold', event.target.value)} /></label>
         <label>継続時間（ms）<input type="number" min="0" max={settings.maxDurationMs} step="10" value={Number.isNaN(input.durationMs) ? '' : input.durationMs} onChange={event => numeric('durationMs', event.target.value)} /></label>
+        <div className="actions"><button onClick={() => saveCurrentSettings()}>この設定を保存</button></div>
+        <small>保存・一括適用の対象: {detectionModeLabels[detectionMode]}。他のモードは変更しません。</small>
+        <details id="audio-details" className="audio-details"><summary>詳細（自動補正{input.autoCompensateDetectionDuration === true ? 'ON' : 'OFF'}・復元・全曲に適用）</summary><div className="audio-details-body">
         <label className="auto-duration"><input type="checkbox" checked={input.autoCompensateDetectionDuration === true} onChange={event => setInput({...input, autoCompensateDetectionDuration:event.target.checked})} />検知継続時間の自動補正</label>
         <small data-help>新規設定はON。以前の保存設定はOFFとして読み込み、明示的にONにした場合だけ加算します。</small><small data-help>APIやBluetoothの再生遅延・実際の検知所要時間を測定する補正ではありません。</small>
-        <div className="actions"><button onClick={() => saveCurrentSettings()}>この設定を保存</button><button onClick={() => {
+        <button onClick={() => {
           try {
             const saved = savedMode();
             if (!saved) { setSaveMessage('この動画・機種の保存設定はありません'); return; }
             modeDrafts.current.delete(draftKey(input.videoId, input.service, detectionMode)); setInput(saved.input); setRetain(saved.retainMic); setRetainMic(saved.retainMic); setSaveMessage('設定を復元しました。次の準備から適用します');
           } catch (error) { setSaveMessage(`復元できません: ${String(error)}`); }
-        }}>この動画・機種の設定を復元</button></div>
+        }}>この動画・機種の設定を復元</button>
         <button onClick={previewAudioSettings}>この音検知設定をすべての曲に適用</button>
         <small data-help>一括適用は音量しきい値・検知継続時間だけです。曲ごとの歌い始め位置、補正値、自動補正ON/OFFなどは変更しません。</small>
-        <small>保存・一括適用の対象: {detectionModeLabels[detectionMode]}。他のモードは変更しません。</small>
         <p data-help>検知待機は新規設定で30分。保存済みの期限を優先します。現在: {(input.armedTimeoutMs ?? settings.defaultArmedTimeoutMs) / 1000}秒（変更は開発者向け設定）。</p>
+        </div></details>
       </fieldset>{audioPlan && <div className="import-preview" role="alertdialog" aria-modal="false" aria-labelledby="audio-apply-title" aria-describedby="audio-apply-description" aria-busy={applyingAudio}>
         <h2 id="audio-apply-title">音検知設定の全曲一括適用</h2>
         <div id="audio-apply-description"><p>対象: {detectionModeLabels[audioPlan.detectionMode!]} / {audioPlan.songCount}曲・{audioPlan.profileCount}件。DAM {audioPlan.serviceCounts.DAM}件、JOYSOUND {audioPlan.serviceCounts.JOYSOUND}件、HOME {audioPlan.serviceCounts.HOME}件。新規作成 {audioPlan.createdCount}件。対象は曲・機種・選択モードの組み合わせです。他のモードは変更しません。</p>
